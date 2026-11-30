@@ -141,10 +141,12 @@ async function renderScore(bridge, score, means) {
   const pages = [];
   for (const [index, values] of means.entries()) {
     const window = score.windows[index];
-    const missing = new Set(Object.keys(values));
+    const noteIds = Object.keys(values);
+    const missing = new Set(noteIds);
     for (let page = 1; page <= toolkit.getPageCount(); page++) {
       const svg = toolkit.renderToSVG(page);
       const result = JSON.parse(bridge.add_halos(svg, JSON.stringify(values)));
+      if (result.missing.length === noteIds.length) continue;
       const pageMissing = new Set(result.missing);
       for (const id of missing) if (!pageMissing.has(id)) missing.delete(id);
       pages.push({ window: window.name, page, svg: result.svg });

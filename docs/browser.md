@@ -8,6 +8,8 @@ Download `note-app-browser.zip` from the [private preview](https://github.com/Xi
 
 Long ranges use overlapping windows. The score is processed on this device. Auto compute tries WebGPU with a WebAssembly fallback and reports the selected path. [Interpret the results](csv.md) · [Troubleshoot the browser](troubleshooting.md)
 
+The score view shows the relative order of deletion within the selected window. Gray notes have no rank in that window. The same note can have different ranks in overlapping windows. Halos can overlap on adjacent noteheads in dense passages. Use the CSV and its note map to check a specific note's rank.
+
 ## Build a local copy
 
 Install Node.js 18 or newer and the local Python package. Provide the verified directory with both ONNX graphs and `model.json`.

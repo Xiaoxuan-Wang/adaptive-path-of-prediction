@@ -5,6 +5,7 @@ import io
 import json
 import os
 from pathlib import Path
+from xml.etree import ElementTree
 
 import pytest
 
@@ -14,6 +15,7 @@ from note_app.csv_output import csv_bytes
 from note_app.encoding import Limits
 from note_app.input_files import read_score
 from note_app.model_files import sha256
+from note_app.render import overlay_svg
 from note_app.score import parse_musicxml, select_windows
 from note_app.training_data import prepare_corpus
 
@@ -42,6 +44,21 @@ def test_csv_remains_a_three_column_numeric_table():
         ["1", "0.25", "8.9"],
         ["2", "0.75", ""],
     ]
+
+
+def test_window_preview_differentiates_context_from_scored_notes():
+    svg = """<svg xmlns="http://www.w3.org/2000/svg">
+      <svg viewBox="0 0 800 600"><g>
+        <g class="note" id="scored"><use href="#E0A4" transform="translate(100,200)"/></g>
+        <g class="note" id="context"><use href="#E0A4" transform="translate(400,200)"/></g>
+      </g></svg>
+    </svg>"""
+    result, found = overlay_svg(svg, {"scored": 0.6}, dim_unscored=True)
+    notes = {node.get("id"): node for node in ElementTree.fromstring(result).iter() if node.get("id")}
+    assert found == {"scored"}
+    assert notes["scored"].get("opacity") is None
+    assert float(notes["context"].get("opacity")) < 1
+    assert "note-app-retention" in result
 
 
 def test_analysis_accepts_dense_windows_and_splits_long_ranges():

@@ -68,10 +68,11 @@ progress { width: 100%; margin-top: 13px; height: 9px; accent-color: var(--accen
 .preview-meta { margin: 5px 0 0; color: var(--muted); font-size: 0.8rem; }
 .preview-meta:empty { display: none; }
 .download { display: flex; gap: 6px; flex-wrap: wrap; }
-.toolbar { display: flex; align-items: center; justify-content: space-between; column-gap: 12px; padding: 10px 19px; }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 10px 19px; }
 .toolbar label { display: flex; gap: 8px; align-items: center; white-space: nowrap; color: var(--muted); font-size: 0.8rem; }
 .legend { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: 0.72rem; white-space: nowrap; }
 .legend i { width: clamp(22px, 7vw, 98px); height: 7px; border-radius: 10px; background: linear-gradient(90deg, #faeeeb, #df766a); border: 1px solid #e5c1ba; }
+.scope-key { flex-basis: 100%; margin: 0; color: var(--muted); font-size: 0.8rem; }
 .paper-view { min-height: 276px; display: grid; align-items: start; padding: 1px min(2vw, 18px) 16px; }
 .paper-view p { align-self: center; justify-self: center; text-align: center; padding: 10px 14px; color: var(--muted); font-size: 0.95rem; }
 .paper-view img { margin: 0 auto; max-width: 100%; width: auto; height: auto; }
@@ -79,5 +80,4 @@ progress { width: 100%; margin-top: 13px; height: 9px; accent-color: var(--accen
 @media (max-width: 770px) {
   .workspace { grid-template-columns: minmax(0, 1fr); }
   .preview-header { flex-wrap: wrap; }
-  .toolbar { flex-wrap: wrap; gap: 9px; }
 }

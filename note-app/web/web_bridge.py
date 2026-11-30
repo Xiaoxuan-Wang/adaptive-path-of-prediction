@@ -48,7 +48,7 @@ def read_score(data, file_name, config_json, limits_json):
 
 def add_halos(svg, scores_json):
     scores = json.loads(scores_json)
-    result, found = overlay_svg(svg, scores)
+    result, found = overlay_svg(svg, scores, dim_unscored=True)
     return json.dumps({"svg": result, "missing": sorted(set(scores) - found)})
 
 

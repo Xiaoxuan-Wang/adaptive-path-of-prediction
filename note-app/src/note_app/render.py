@@ -100,12 +100,16 @@ def _halo_field(halos, view_box):
     })
 
 
-def overlay_svg(svg, scores):
+def overlay_svg(svg, scores, *, dim_unscored=False):
     root = ET.fromstring(svg)
     page = root.find(_tag("svg"))
     drawing = page.find(_tag("g")) if page is not None else None
     if drawing is None:
         raise ValueError("The score renderer returned no drawing.")
+    if dim_unscored:
+        for note in drawing.iter(_tag("g")):
+            if "note" in note.get("class", "").split() and note.get("id") not in scores:
+                note.set("opacity", "0.45")
     centers = [center for child in drawing for center in _find_centers(child, scores)]
     halos = [
         (x, y, _radius(scores[note_id]), scores[note_id])
@@ -115,6 +119,8 @@ def overlay_svg(svg, scores):
         drawing.insert(0, _halo_field(halos, list(map(float, page.get("viewBox").split()))))
     description = ET.Element(_tag("desc"))
     description.text = "Black notation with a Gradient B overlay. Larger, darker red halos mark higher retention scores on a fixed 0 to 1 scale."
+    if dim_unscored:
+        description.text += " Ranks apply within the selected window. Gray notes have no rank in this window."
     root.insert(0, description)
     return ET.tostring(root, encoding="unicode"), {note_id for note_id, _, _ in centers}
 
