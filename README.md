@@ -1,6 +1,14 @@
 # Adaptive Path of Prediction
 
-Note APP ranks the notes in a symbolic score by how late the model keeps them during reduction. Open a MusicXML or MuseScore file to obtain a three-column table and an annotated score. The browser version also runs the pretrained model on your device.
+In a polyphonic passage, the pitches and rhythms of one voice can give clues about what happens in another. Which notes are most useful for reconstructing the rest as the passage is reduced? Xiaoxuan Wang and Martin Rohrmeier introduced Adaptive Path of Prediction, an unsupervised discrete diffusion model, to study this question. [ISMIR 2025 paper](https://infoscience.epfl.ch/entities/publication/2aefdfad-f071-4209-bb6f-c05ac1d8bc57)
+
+A reduction network chooses a note to remove at each step. A reconstruction network predicts the removed music from the notes still present. The two networks learn together so that the reduction keeps notes that help reconstruct the passage as it grows sparser. A note's place in the deletion order records the priority the model assigns to retaining it.
+
+## Transformer Note APP
+
+The first update after the paper replaces its explicit note graph with note tokens that encode pitch, onset, duration, and metrical information. A Transformer uses the time between onsets in its attention. The model still learns to remove one note at a time and reconstruct it from the remaining notes. [Models and weights](docs/models.md)
+
+The release packages the pretrained reduction and reconstruction networks together and organizes score import, analysis, visualization, and custom training around them. The analysis reports each note's deletion position, a retention score from 0 to 1, and the reconstruction cross-entropy for that step. Python and the browser use the same pretrained pair.
 
 ## Analyze a score
 
@@ -37,11 +45,10 @@ note-app analyze score.musicxml --model my-model/model --out custom-results
 
 Training warms up the reconstruction model and then alternates reconstruction and reduction updates. Validation holds out complete works. The [training guide](docs/training.md) covers hardware, fine-tuning, model selection and resume.
 
-## Paper and model history
+## Citation and releases
 
 Xiaoxuan Wang and Martin Rohrmeier. *Adaptive Path of Prediction: An Unsupervised Method for Modeling Note-Level Informational Hierarchy of Polyphony*. ISMIR 2025, 565–572. [Paper and citation](https://infoscience.epfl.ch/entities/publication/2aefdfad-f071-4209-bb6f-c05ac1d8bc57)
 
-- **ISMIR 2025** describes the original graph representation and note deletion. The reproduction entry point for that model is being verified.
-- **Transformer Note APP** is the first model update after the paper. It uses note tokens and relative timing attention to generate a deletion trajectory. The model card lists the supported context and weights for this version. [Models](docs/models.md)
+The reproduction entry point for the original graph model is being verified.
 
 A future Edge APP will encode relations and reduce edges in a separate package. The packages will share the corpus and source-event schema. [Software changelog](CHANGELOG.md)
