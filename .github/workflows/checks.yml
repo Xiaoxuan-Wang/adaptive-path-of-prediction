@@ -10,8 +10,6 @@ permissions:
 jobs:
   checks:
     runs-on: ubuntu-latest
-    env:
-      NOTE_APP_TEST_MODEL: ${{ runner.temp }}/note-app-model
     steps:
       - uses: actions/checkout@v7
         with:
@@ -30,10 +28,10 @@ jobs:
         run: |
           python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
           python -m pip install -e './note-app[train]' pytest nbconvert ipykernel matplotlib statsmodels
-          python note-app/tools/build_smoke_model.py "$NOTE_APP_TEST_MODEL"
+          model_dir="$RUNNER_TEMP/note-app-model"
+          python note-app/tools/build_smoke_model.py "$model_dir"
+          printf 'NOTE_APP_TEST_MODEL=%s\nNOTE_APP_MODEL=%s\n' "$model_dir" "$model_dir" >> "$GITHUB_ENV"
       - name: Run Python checks and execute the notebook
-        env:
-          NOTE_APP_MODEL: ${{ env.NOTE_APP_TEST_MODEL }}
         run: |
           python -m pytest -q note-app/tests
           jupyter-nbconvert --to notebook --execute docs/analysis.ipynb --output "$RUNNER_TEMP/analysis.executed.ipynb"
