@@ -1,0 +1,319 @@
+{
+  "name": "DCML Distant Listening Corpus",
+  "homepage": "https://dcmlab.github.io/distant_listening_corpus/",
+  "reference": "https://doi.org/10.1038/s41597-025-04976-z",
+  "checkout_commit": "12be0d3ff7c6e0ef67c7d4e8e44541e5f288f39d",
+  "expanded_dataset_sha256": "939b5cb2f663ce951de4b1eb53c23235bbc3e18ea79996f9a0f6f8b5b2087e30",
+  "path_normalization": "Unicode NFC",
+  "source_files_scope": "Canonical MuseScore, notes TSV and measures TSV triplets with at least one eligible 256-note window, plus collection metadata used for eligibility and work grouping.",
+  "input_manifest_sha256_method": "SHA-256 of a sorted compact JSON map from collection-relative input paths to file SHA-256 values.",
+  "collections": {
+    "ABC": {
+      "commit": "b6b7d38500bacb30c81db7e09d8790df1a2edd46",
+      "matched_input_files": 196,
+      "input_manifest_sha256": "92e0bfc2326410ed6adce533326c01382ccc670214cd8d6a7ad7699a6283059a",
+      "inputs_different_from_git_checkout": []
+    },
+    "bach_en_fr_suites": {
+      "commit": "9cd6d362ed8246ed8edfc425944862ed88ddf1a5",
+      "matched_input_files": 157,
+      "input_manifest_sha256": "4ef73604003c8d479af61ffff02a0c09f7560dfd1332d64016100b4921f55ad4",
+      "inputs_different_from_git_checkout": []
+    },
+    "bach_solo": {
+      "commit": "dce67f753ced46b43dbfb16779fe3a19233893da",
+      "matched_input_files": 181,
+      "input_manifest_sha256": "9b3362cebbae571591886c3a1196ffd331fe7e060139ed399170f2613ea37c49",
+      "inputs_different_from_git_checkout": []
+    },
+    "bartok_bagatelles": {
+      "commit": "c6221f6ecb4dbcd476e827f6bf8705bdcb15c8a9",
+      "matched_input_files": 28,
+      "input_manifest_sha256": "21a25a93fb8efe69484a047dcb1ecc5b86bf923e1e912be5c3c619866a49e5f5",
+      "inputs_different_from_git_checkout": []
+    },
+    "beethoven_piano_sonatas": {
+      "commit": "ea7181bff88abc8713257234f7ec4033178c57a9",
+      "matched_input_files": 232,
+      "input_manifest_sha256": "545ca35fc0dc4a8e69579ed7425151fd4fd9d620e4c68edf3effdf677aa55758",
+      "inputs_different_from_git_checkout": []
+    },
+    "c_schumann_lieder": {
+      "commit": "9ed9255559c670a79a76bc1b21a911b16efe492d",
+      "matched_input_files": 19,
+      "input_manifest_sha256": "d70db3d1312891d4ed97b3964635bf0c0be6f9590b6af81e553dc021233abc9a",
+      "inputs_different_from_git_checkout": []
+    },
+    "chopin_mazurkas": {
+      "commit": "5931135e614985023b96de2a291c74b7ef90b287",
+      "matched_input_files": 169,
+      "input_manifest_sha256": "ad12adbaa25ea149f95b011f795320b467f87c71d69bffe23d7145b54a3a2b38",
+      "inputs_different_from_git_checkout": []
+    },
+    "corelli": {
+      "commit": "57d37305a31d3ff7e4be298edb1f6d0eb010447d",
+      "matched_input_files": 214,
+      "input_manifest_sha256": "8083c07aa7af27e54908a7a3472d07d4bfd8552cef94d069c914b75c4b698101",
+      "inputs_different_from_git_checkout": []
+    },
+    "couperin_clavecin": {
+      "commit": "3bd00fc56d3473b26f1bea5fe50d1a1f2458c462",
+      "matched_input_files": 13,
+      "input_manifest_sha256": "2cd2f4bd43fa272af25bfc1fd6d70274a627d9a67320c9244f94f859ea4aa1dc",
+      "inputs_different_from_git_checkout": []
+    },
+    "couperin_concerts": {
+      "commit": "49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a",
+      "matched_input_files": 223,
+      "input_manifest_sha256": "7d4caddab08ec765148dea189bf77cdfafa03cd1c4113bdf4a32bc948fe2517e",
+      "inputs_different_from_git_checkout": []
+    },
+    "cpe_bach_keyboard": {
+      "commit": "4b3511eab12b5fbfc7aa5c75819ee02225430da8",
+      "matched_input_files": 142,
+      "input_manifest_sha256": "038863f55de8b92ff81d3fd71c7fac97844c876448c5b9688c370cbc5ef99d13",
+      "inputs_different_from_git_checkout": []
+    },
+    "debussy_suite_bergamasque": {
+      "commit": "322ece590e536924308a551a69d9c1520248d3d5",
+      "matched_input_files": 7,
+      "input_manifest_sha256": "bfa451b372150686662e4b44d4b23df25d993a16a6342f2983ee16b050aba831",
+      "inputs_different_from_git_checkout": []
+    },
+    "dvorak_silhouettes": {
+      "commit": "f228006fcd8696c809cfc8e701ed215cec3d07f1",
+      "matched_input_files": 28,
+      "input_manifest_sha256": "a832be33731b497403481304f970703e163257aaabdccabeef3344dd2f012f59",
+      "inputs_different_from_git_checkout": []
+    },
+    "frescobaldi_fiori_musicali": {
+      "commit": "e17de917111e900929db785bfa2d0313968ca5d4",
+      "matched_input_files": 70,
+      "input_manifest_sha256": "ca9e65ee456b8a689d429083a81226603529f762a9415f44e447c131682dabff",
+      "inputs_different_from_git_checkout": []
+    },
+    "grieg_lyric_pieces": {
+      "commit": "91a304563521f3f273b8c0aadec1ce2ede2d1384",
+      "matched_input_files": 175,
+      "input_manifest_sha256": "82d3fc3187a61a10c267db66161d5c244038912f9ce2f61b68c47f9a64ed8611",
+      "inputs_different_from_git_checkout": []
+    },
+    "handel_keyboard": {
+      "commit": "d3b42765e0d2457b6abb1bdb3e8dd622db61b084",
+      "matched_input_files": 1,
+      "input_manifest_sha256": "3107348a5314a0e04e6f809b77646612f3bb348ed2e10166f3000668854085ce",
+      "inputs_different_from_git_checkout": []
+    },
+    "jc_bach_sonatas": {
+      "commit": "ac9fd07905eb62c3d8cfbd96811491170a216232",
+      "matched_input_files": 79,
+      "input_manifest_sha256": "5dc04da0ece0adc5453590813119c510a3b6793d729bdf82e0ddb57f8ccf75dd",
+      "inputs_different_from_git_checkout": []
+    },
+    "kleine_geistliche_konzerte": {
+      "commit": "b3cc43d4ffc9a141b85400ab460aaeb95c29ea4a",
+      "matched_input_files": 166,
+      "input_manifest_sha256": "d0de80efe25fed469a789daf91dd313acde3e6e71a8dc1ca68b073fbe04bc992",
+      "inputs_different_from_git_checkout": []
+    },
+    "kozeluh_sonatas": {
+      "commit": "23c1983a48809647af1a08d54b1fade39ec93995",
+      "matched_input_files": 121,
+      "input_manifest_sha256": "19d6454d18ee2cafa57b1c76534bc22a3fe17043c4cda173e4b6c95518745b1a",
+      "inputs_different_from_git_checkout": []
+    },
+    "liszt_pelerinage": {
+      "commit": "f1cfd308adba5763aad3a18885eac48d42449fc4",
+      "matched_input_files": 46,
+      "input_manifest_sha256": "3c952460eabceda8694d8d9cbf60089fbaad9ab24404b7f0d4128acdbd66bd10",
+      "inputs_different_from_git_checkout": []
+    },
+    "mahler_kindertotenlieder": {
+      "commit": "9122b6d313b94185ad6a42710ad09b7c59d31af5",
+      "matched_input_files": 16,
+      "input_manifest_sha256": "1bdd29e0f81ff6e42d4431314e71e4568ba052fc8b0eb87e26e982a6614db6cd",
+      "inputs_different_from_git_checkout": []
+    },
+    "medtner_tales": {
+      "commit": "1d2e58ba8d329463829e45e75900af43be4256bf",
+      "matched_input_files": 40,
+      "input_manifest_sha256": "3a47927421f7fa0bc8dc2aea11af81cb97e3dcb58a8aaede64dabc9832e72f6d",
+      "inputs_different_from_git_checkout": []
+    },
+    "mendelssohn_quartets": {
+      "commit": "b92a90c5ce2423a3f0d32536dc5c1304fe6d0369",
+      "matched_input_files": 70,
+      "input_manifest_sha256": "0552c273a3ecfa9b28c43919a5a67554decf3f63529dcc49a74722e1a98b430c",
+      "inputs_different_from_git_checkout": []
+    },
+    "monteverdi_madrigals": {
+      "commit": "6e1adc73a865b50fb8b8f38661f06c4fad8c2b53",
+      "matched_input_files": 55,
+      "input_manifest_sha256": "8b6d138acd5368a05220bac239d9bc2cbbe49f95b977974c4956fd4df6d701c7",
+      "inputs_different_from_git_checkout": []
+    },
+    "mozart_piano_sonatas": {
+      "commit": "5337257a5318711e6302cfe85c3f1a6ade3c6271",
+      "matched_input_files": 130,
+      "input_manifest_sha256": "6012de5c613ef2255feee9364f91ece8035115ffec21def572f31b8f8c95a7e4",
+      "inputs_different_from_git_checkout": []
+    },
+    "pergolesi_stabat_mater": {
+      "commit": "b24d5432884d641ba98cf49b107c47d199d38100",
+      "matched_input_files": 16,
+      "input_manifest_sha256": "2375f4d0b826f68dac45e14e0dec851407539ef333d88ba26f6ab22d5f78851b",
+      "inputs_different_from_git_checkout": []
+    },
+    "peri_euridice": {
+      "commit": "f02fc6643ac489776aaed5418c1109e88381648f",
+      "matched_input_files": 16,
+      "input_manifest_sha256": "cee575976921bef8a275b6fafbb77111c3cfbd46001e7cf17411de4fb9cdc089",
+      "inputs_different_from_git_checkout": []
+    },
+    "pleyel_quartets": {
+      "commit": "8b3d7f5e966290631571274067de6d3a9206a737",
+      "matched_input_files": 19,
+      "input_manifest_sha256": "f38611870748095ce8699fcd90e26c711faea7aaf897d51627ced6f2f4c1306e",
+      "inputs_different_from_git_checkout": []
+    },
+    "poulenc_mouvements_perpetuels": {
+      "commit": "7793981bf4bc9dbcc1d14de4c17abb4cb412ce4b",
+      "matched_input_files": 4,
+      "input_manifest_sha256": "9d1a3c41395e2924a8b77a3482f8fa8838f268720fec1f0795fdf79dc0cf426c",
+      "inputs_different_from_git_checkout": []
+    },
+    "rachmaninoff_piano": {
+      "commit": "a73f3246a764215863000357c81309b210a43f15",
+      "matched_input_files": 13,
+      "input_manifest_sha256": "90b57e7c76175a5c4c718b8599f9241ca61b2cbb9d1fd050c83d5cbb446ada02",
+      "inputs_different_from_git_checkout": []
+    },
+    "ravel_piano": {
+      "commit": "5a97ccee5383a87dc38688733a59dba499ef44d9",
+      "matched_input_files": 7,
+      "input_manifest_sha256": "ef37b41654e7e97a2b7d7f4c1d6f86adedaa6313bd62df9a6fa64f6f4bfa049b",
+      "inputs_different_from_git_checkout": []
+    },
+    "scarlatti_sonatas": {
+      "commit": "7750a6086db69c48e5e65f71565d24bd0f68513a",
+      "matched_input_files": 151,
+      "input_manifest_sha256": "484eb56c699e2d83b0bf1391df9f435a54f52b162f17d3691d8af1e426fd5c53",
+      "inputs_different_from_git_checkout": []
+    },
+    "schubert_winterreise": {
+      "commit": "da2e281eec9bbcf8ae1e981f63f913a1a99b5edb",
+      "matched_input_files": 37,
+      "input_manifest_sha256": "c00a3e0ab9cb869f13809c9eca5a62fcdf86daf2880952cd6208cc977ad5aa39",
+      "inputs_different_from_git_checkout": []
+    },
+    "schulhoff_suite_dansante_en_jazz": {
+      "commit": "e558f2d2505dcdf827b4212e87fda875e0440908",
+      "matched_input_files": 10,
+      "input_manifest_sha256": "f2d291951a46f8a824c94bdf3b5c63e316422af606065d41c4c230cae642949e",
+      "inputs_different_from_git_checkout": []
+    },
+    "schumann_kinderszenen": {
+      "commit": "ee929c1556bc937fe1ea7303cac4476e37caa4d1",
+      "matched_input_files": 31,
+      "input_manifest_sha256": "a25309e1bed405c82bee62f104fac6d3b39e5ccbf9633720918f755ed7d536aa",
+      "inputs_different_from_git_checkout": []
+    },
+    "schumann_liederkreis": {
+      "commit": "226b788546e0b5c4907b996cb35f94bb4a38e980",
+      "matched_input_files": 16,
+      "input_manifest_sha256": "b64fea94f6c6445a940911df552522e025983b43ca42e81356536e1e79196c4b",
+      "inputs_different_from_git_checkout": []
+    },
+    "sweelinck_keyboard": {
+      "commit": "0c2a4f5b613e44b6ab06e876d1f0d9afb9f1d445",
+      "matched_input_files": 4,
+      "input_manifest_sha256": "dd523ad8907a89c82a9c03b8c80692829defa5059d11e85c2f821566f0cb8fa6",
+      "inputs_different_from_git_checkout": []
+    },
+    "tchaikovsky_seasons": {
+      "commit": "5af15033c5f9c282f38fcf71234b86349e61e8c3",
+      "matched_input_files": 34,
+      "input_manifest_sha256": "becf0f1edc4b1201ebf595a8aca71eb3bc3836599fd1d87cab5537cfb408d987",
+      "inputs_different_from_git_checkout": []
+    },
+    "wagner_overtures": {
+      "commit": "fe316b6ce8ba1e5f5ee01a01b323f3d13a876382",
+      "matched_input_files": 4,
+      "input_manifest_sha256": "8570c46913d31aed0702b5441ddac86b51e1c38fe858e294f9dd9e6209c7f6ea",
+      "inputs_different_from_git_checkout": []
+    },
+    "wf_bach_sonatas": {
+      "commit": "379e50dd389dbdbcf77f5eb88ecac7841c7ed0e4",
+      "matched_input_files": 25,
+      "input_manifest_sha256": "75fd00fc3d4d4d03ee7553af96e362f05e4a8a9d8432b9d388dd4ff032684b6d",
+      "inputs_different_from_git_checkout": []
+    }
+  },
+  "work_grouping_audit": {
+    "canonical_training_work_groups": 322,
+    "normalized_validation_pool_windows": 942,
+    "excluded_validation_windows_with_training_work_overlap": [
+      {
+        "work": "wikidata/Q2247608",
+        "source": "bach_solo/BWV1006_04_Menuett",
+        "first_measure": 1,
+        "fingerprint": "dc8981ad874bbd9dfb2d793d628d4937fd0b3a19896568d2a6926eb031c1fafd"
+      },
+      {
+        "work": "wikidata/Q2247608",
+        "source": "bach_solo/BWV1006_04_Menuett",
+        "first_measure": 9,
+        "fingerprint": "1f5af714daae56ab58711de635e4da8705d03027558dea178537b23ff0fafb8e"
+      },
+      {
+        "work": "wikidata/Q2247608",
+        "source": "bach_solo/BWV1006_04_Menuett",
+        "first_measure": 17,
+        "fingerprint": "5dd07c220ea6497825d6a0a991804f5d615275fa46ae60caae4a7092c1ac4409"
+      },
+      {
+        "work": "wikidata/Q2247608",
+        "source": "bach_solo/BWV1006_04_Menuett",
+        "first_measure": 25,
+        "fingerprint": "eefe1580fe67a426f025b7f4c22d3f4a8419504294fd9f85e4172fd789a62ec2"
+      },
+      {
+        "work": "wikidata/Q2247608",
+        "source": "bach_solo/BWV1006_04_Menuett",
+        "first_measure": 33,
+        "fingerprint": "c44c96ed9594382a5d193a90cf48ad585966609f689d7051a39e2ab0a032cfdd"
+      },
+      {
+        "work": "wikidata/Q2247608",
+        "source": "bach_solo/BWV1006_04_Menuett",
+        "first_measure": 41,
+        "fingerprint": "5e368f37aee990f2927ea31f74fa47e117755e723ca82b6faa802764fa7aa28b"
+      },
+      {
+        "work": "wikidata/Q2247608",
+        "source": "bach_solo/BWV1006_04_Menuett",
+        "first_measure": 49,
+        "fingerprint": "d62c42321e2905e79181fb9af6fbf0d394ab689a3baf8ffa210444e207dbcbba"
+      },
+      {
+        "work": "wikidata/Q2247608",
+        "source": "bach_solo/BWV1006_06_Gigue",
+        "first_measure": 1,
+        "fingerprint": "7bab57edee46a6fe30b38f4c591e0756ae4c5bab0a58f07c182127a5b3f555fb"
+      },
+      {
+        "work": "wikidata/Q2247608",
+        "source": "bach_solo/BWV1006_06_Gigue",
+        "first_measure": 9,
+        "fingerprint": "437095ef8194e6494576c55b84653d7db9fe9559336fcc853dd5c00ac62da3cc"
+      },
+      {
+        "work": "wikidata/Q2247608",
+        "source": "bach_solo/BWV1006_06_Gigue",
+        "first_measure": 17,
+        "fingerprint": "5011450bbe0afd7316bbd542b37a11d52e118fbb048a6024c5c64a1fc0d84bfb"
+      }
+    ],
+    "checkpoint_selection_panel_unaffected": true
+  }
+}

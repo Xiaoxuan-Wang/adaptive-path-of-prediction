@@ -10,7 +10,26 @@ The first update after the paper replaces its explicit note graph with note toke
 
 The release packages the pretrained reduction and reconstruction networks together and organizes score import, analysis, visualization, and custom training around them. The analysis reports each note's deletion position, a retention score from 0 to 1, and the reconstruction cross-entropy for that step. Python and the browser use the same pretrained pair.
 
-Both pretrained variants use 11 Mozart and 22 Beethoven piano sonatas from the DCML Distant Listening Corpus. [Corpus documentation](https://dcmlab.github.io/distant_listening_corpus/introduction)
+The two packaged pretrained variants use 11 Mozart and 22 Beethoven piano sonatas from the DCML Distant Listening Corpus. [Corpus documentation](https://dcmlab.github.io/distant_listening_corpus/introduction)
+
+## See and hear Mozart K. 331
+
+The score shows the opening eight measures of Mozart’s Piano Sonata No. 11. Larger, darker red halos mark notes that the model tends to retain until later, averaged over 128 sampled deletion paths. Click the score to open the full-size SVG.
+
+[![First eight measures of Mozart K. 331 with red halos showing the model’s mean note retention ranks](assets/examples/k331/Mozart-K331-note-retention.png)](assets/examples/k331/Mozart-K331-note-retention.svg)
+
+The four recordings use the same tempo and note timings. Each reduction plays only the specified fraction of the highest-ranked notes.
+
+| Recording | Notes retained |
+| --- | ---: |
+| [Original](assets/examples/k331/01-original.wav) | 106 |
+| [Top 75%](assets/examples/k331/02-top75.wav) | 80 |
+| [Top 50%](assets/examples/k331/03-top50.wav) | 53 |
+| [Top 25%](assets/examples/k331/04-top25.wav) | 27 |
+
+This example uses a Note APP M checkpoint fine-tuned on 6,973 complete 16-measure windows from 36 collections in the DCML Distant Listening Corpus. The training data include windows from all three movements of K. 331. [Example provenance](assets/examples/k331/provenance.json) · [Corpus sources](assets/examples/k331/dcml-source.json)
+
+The recordings use Alexander Holm’s Salamander Grand Piano samples. [Samples](https://github.com/Tonejs/audio/tree/master/salamander) · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
 
 ## Analyze a score
 
