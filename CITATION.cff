@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+title: Adaptive Path of Prediction
+message: Cite the paper alongside the software version and model ID used.
+type: software
+version: 0.1.0.dev0
+authors:
+  - family-names: Wang
+    given-names: Xiaoxuan
+  - family-names: Rohrmeier
+    given-names: Martin
+preferred-citation:
+  type: conference-paper
+  title: "Adaptive Path of Prediction: An Unsupervised Method for Modeling Note-Level Informational Hierarchy of Polyphony"
+  authors:
+    - family-names: Wang
+      given-names: Xiaoxuan
+    - family-names: Rohrmeier
+      given-names: Martin
+  collection-title: Proceedings of the 26th International Society for Music Information Retrieval Conference
+  year: 2025
+  start: 565
+  end: 572
+  doi: 10.5281/zenodo.17811435

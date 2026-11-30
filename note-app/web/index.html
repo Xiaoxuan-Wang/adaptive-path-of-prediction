@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Note APP · Adaptive Path of Prediction</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="masthead">
+    <a class="brand" href="./" aria-label="Note APP home">
+      <span class="mark" aria-hidden="true">♫</span>
+      <span>Note APP</span>
+    </a>
+    <a class="paper" href="https://infoscience.epfl.ch/entities/publication/2aefdfad-f071-4209-bb6f-c05ac1d8bc57">Read the paper ↗</a>
+  </header>
+  <main>
+    <h1>Adaptive Path of Prediction</h1>
+    <div class="workspace">
+      <aside class="controls" aria-label="Analysis settings">
+        <form id="settings">
+          <label for="score-file" class="field-label">Score</label>
+          <label for="score-file" class="file-drop" id="drop">
+            <span id="file-text">Choose a score</span>
+            <small>MusicXML, XML, or MXL</small>
+          </label>
+          <input class="file-input" id="score-file" type="file" accept=".musicxml,.xml,.mxl,.mscz,.mscx">
+          <button id="example" type="button" class="text-button">Try the example</button>
+          <details>
+            <summary>Analysis options</summary>
+            <div class="options">
+              <label for="measure-range">Physical measures <small>optional</small></label>
+              <input id="measure-range" type="text" placeholder="1–8" autocomplete="off">
+              <label class="checkbox"><input id="windowed" type="checkbox"> Analyze in overlapping windows</label>
+              <div class="paired">
+                <label for="paths">Trajectories <input id="paths" type="number" min="1" value="1" step="1" required></label>
+                <label for="seed">Seed <input id="seed" type="number" value="337130" step="1" required></label>
+              </div>
+              <label for="backend">Compute</label>
+              <select id="backend">
+                <option value="auto">Auto · WebGPU preferred</option>
+                <option value="wasm">WebAssembly</option>
+              </select>
+            </div>
+          </details>
+          <div class="actions">
+            <button id="analyze" class="primary" type="submit" disabled>Analyze score</button>
+            <button id="cancel" class="secondary" type="button" hidden>Cancel</button>
+          </div>
+          <progress id="progress" max="1" value="0" hidden aria-label="Analysis progress"></progress>
+          <p id="status" class="status" role="status">Your score is processed on this device.</p>
+        </form>
+      </aside>
+      <section class="preview" aria-labelledby="preview-heading">
+        <div class="preview-header">
+          <div>
+            <h2 id="preview-heading">Score preview</h2>
+            <p class="preview-meta" id="preview-meta"></p>
+          </div>
+          <div class="download" id="download" hidden>
+            <button type="button" id="csv" class="secondary">CSV</button>
+            <button type="button" id="svg" class="secondary">SVG</button>
+            <button type="button" id="bundle" class="secondary">Results ZIP</button>
+          </div>
+        </div>
+        <div class="toolbar" id="toolbar" hidden>
+          <label id="page-control" for="page">Score view <select id="page"></select></label>
+          <div class="legend" aria-label="Retention score, zero is removed early and one is kept late">
+            <span>Removed early</span><i aria-hidden="true"></i><span>Kept late</span>
+          </div>
+        </div>
+        <div class="paper-view">
+          <p id="empty">Choose a score or try the example to see which notes the model retains.</p>
+          <img id="score" alt="Engraved score with red note retention halos" hidden>
+        </div>
+      </section>
+    </div>
+  </main>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

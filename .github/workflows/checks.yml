@@ -1,0 +1,47 @@
+name: Note APP checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    env:
+      NOTE_APP_TEST_MODEL: ${{ runner.temp }}/note-app-model
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: note-app/pyproject.toml
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: note-app/web/package-lock.json
+      - name: Install and export a smoke model
+        run: |
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -e './note-app[train]' pytest nbconvert ipykernel matplotlib statsmodels
+          python note-app/tools/build_smoke_model.py "$NOTE_APP_TEST_MODEL"
+      - name: Run Python checks and execute the notebook
+        env:
+          NOTE_APP_MODEL: ${{ env.NOTE_APP_TEST_MODEL }}
+        run: |
+          python -m pytest -q note-app/tests
+          jupyter-nbconvert --to notebook --execute docs/analysis.ipynb --output "$RUNNER_TEMP/analysis.executed.ipynb"
+      - name: Exercise the browser
+        working-directory: note-app/web
+        run: |
+          npm ci
+          npm test
+          npm run build -- "$NOTE_APP_TEST_MODEL"
+          npx playwright install --with-deps chromium
+          npm run test:browser

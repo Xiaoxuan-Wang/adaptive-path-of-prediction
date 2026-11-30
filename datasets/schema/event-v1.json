@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Adaptive Path of Prediction shared symbolic event",
+  "description": "A model-independent pitched score event after consolidating ties",
+  "type": "object",
+  "required": ["score_id", "note_id", "midi", "onset_quarters", "duration_quarters", "sources"],
+  "properties": {
+    "score_id": {"type": "string", "minLength": 1},
+    "note_id": {"type": "string", "minLength": 1},
+    "midi": {"type": "integer"},
+    "onset_quarters": {"type": "string", "pattern": "^[0-9]+(/[1-9][0-9]*)?$"},
+    "duration_quarters": {"type": "string", "pattern": "^[1-9][0-9]*(/[1-9][0-9]*)?$"},
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["part", "staff", "voice", "measure", "printed_measure", "note"],
+        "properties": {
+          "part": {"type": "integer", "minimum": 1},
+          "staff": {"type": "string"},
+          "voice": {"type": "string"},
+          "measure": {"type": "integer", "minimum": 1},
+          "printed_measure": {"type": "string"},
+          "note": {"type": "integer", "minimum": 1}
+        }
+      }
+    }
+  }
+}

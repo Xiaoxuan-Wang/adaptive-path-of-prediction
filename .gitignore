@@ -1,0 +1,11 @@
+.venv/
+.work/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+node_modules/
+dist/
+*.egg-info/
+*.onnx
+*.safetensors
+*.pt

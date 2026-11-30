@@ -1,0 +1,29 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "adaptive-path-note"
+version = "0.1.0.dev0"
+description = "Pretrained note reduction and reconstruction for symbolic scores"
+requires-python = ">=3.12"
+dependencies = [
+    "defusedxml>=0.7,<1",
+    "filelock>=3.15,<4",
+    "numpy>=1.26,<3",
+    "onnxruntime>=1.23,<2",
+    "pandas>=2.2,<4",
+    "verovio>=6,<7",
+]
+[project.optional-dependencies]
+train = ["torch>=2.6,<3", "onnx>=1.17,<2", "safetensors>=0.5,<1"]
+
+[project.scripts]
+note-app = "note_app.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/note_app"]
+artifacts = ["src/note_app/assets/**/*.onnx", "src/note_app/assets/**/model.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
