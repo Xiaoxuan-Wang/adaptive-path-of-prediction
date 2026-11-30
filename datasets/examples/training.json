@@ -1,0 +1,6 @@
+{
+  "scores": [
+    {"file": "two-voices.musicxml", "work_id": "example-two-voices"},
+    {"file": "cadence.musicxml", "work_id": "example-cadence"}
+  ]
+}

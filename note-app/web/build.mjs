@@ -17,7 +17,9 @@ for (const dir of ['model', 'ort', 'pyodide', 'python/note_app', 'third-party'])
 for (const file of [...graph, 'model.json']) {
   await copyFile(path.join(model, file), path.join(dist, 'model', file));
 }
-for (const file of ['index.html', 'style.css']) await copyFile(file, path.join(dist, file));
+for (const file of ['index.html', 'style.css', 'launch-browser.py', 'Open Note APP.command', 'Open Note APP.cmd']) {
+  await copyFile(path.join(here, file), path.join(dist, file));
+}
 await copyFile(path.join(here, '../../datasets/examples/two-voices.musicxml'), path.join(dist, 'example.musicxml'));
 const ortDist = path.join(here, 'node_modules/onnxruntime-web/dist');
 for (const file of await readdir(ortDist)) {
@@ -45,10 +47,34 @@ const pythonFiles = [
   'web_bridge.py',
 ];
 await writeFile(path.join(dist, 'python/files.json'), JSON.stringify(pythonFiles));
-for (const dependency of ['onnxruntime-web', 'pyodide', 'verovio']) {
-  const root = path.join(here, 'node_modules', dependency);
-  const licenses = (await readdir(root)).filter((file) => /^(license|notice)/i.test(file));
-  for (const file of licenses) await cp(path.join(root, file), path.join(dist, 'third-party', dependency + '-' + file));
+const noticeDir = path.join(here, 'third-party');
+const outputNotices = path.join(dist, 'third-party');
+const requiredNotices = {
+  'onnxruntime-web': ['LICENSE', 'ThirdPartyNotices.txt'],
+  pyodide: ['LICENSE'],
+  verovio: ['COPYING', 'COPYING.LESSER'],
+};
+for (const [dependency, files] of Object.entries(requiredNotices)) {
+  const pkg = JSON.parse(await readFile(path.join(here, 'node_modules', dependency, 'package.json'), 'utf8'));
+  for (const name of files) {
+    const file = dependency + '-' + pkg.version + '-' + name;
+    await copyFile(path.join(noticeDir, file), path.join(outputNotices, file));
+  }
+}
+const pyodideInfo = JSON.parse(await readFile(path.join(pyDist, 'pyodide-lock.json'), 'utf8')).info;
+for (const file of ['README.md', 'CPython-' + pyodideInfo.python + '-LICENSE']) {
+  await copyFile(path.join(noticeDir, file), path.join(outputNotices, file));
+}
+const { packages } = JSON.parse(await readFile(path.join(here, 'package-lock.json'), 'utf8'));
+for (const [location, info] of Object.entries(packages)) {
+  if (!location || info.dev) continue;
+  const packageDir = path.join(here, location);
+  const packageName = location.replace(/^node_modules\//, '').replaceAll('/', '-');
+  for (const file of await readdir(packageDir, { withFileTypes: true })) {
+    if (file.isFile() && /^(license|notice|copying|thirdpartynotices)(\.|$)/i.test(file.name)) {
+      await cp(path.join(packageDir, file.name), path.join(outputNotices, packageName + '-' + file.name));
+    }
+  }
 }
 const defusedLicense = execFileSync(process.env.PYTHON || 'python3', [
   '-c', 'from importlib.metadata import distribution; d=distribution("defusedxml"); print(next(str(d.locate_file(f)) for f in d.files if "/LICENSE" in str(f)))',

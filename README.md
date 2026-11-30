@@ -10,7 +10,7 @@ The first update after the paper replaces its explicit note graph with note toke
 
 The release packages the pretrained reduction and reconstruction networks together and organizes score import, analysis, visualization, and custom training around them. The analysis reports each note's deletion position, a retention score from 0 to 1, and the reconstruction cross-entropy for that step. Python and the browser use the same pretrained pair.
 
-The two packaged pretrained variants use 11 Mozart and 22 Beethoven piano sonatas from the DCML Distant Listening Corpus. [Corpus documentation](https://dcmlab.github.io/distant_listening_corpus/introduction)
+The default model uses 11 Mozart and 22 Beethoven piano sonatas from the DCML Distant Listening Corpus. The preview includes two optional 16-measure model bundles. [Model card](docs/models.md) · [Download the private preview](https://github.com/Xiaoxuan-Wang/adaptive-path-of-prediction/releases/tag/v0.1.0.dev1)
 
 ## See and hear Mozart K. 331
 
@@ -27,22 +27,23 @@ The four recordings use the same tempo and note timings. Each reduction plays on
 | [Top 50%](assets/examples/k331/03-top50.wav) | 53 |
 | [Top 25%](assets/examples/k331/04-top25.wav) | 27 |
 
-This example uses a Note APP M checkpoint fine-tuned on 6,973 complete 16-measure windows from 36 collections in the DCML Distant Listening Corpus. The training data include windows from all three movements of K. 331. [Example provenance](assets/examples/k331/provenance.json) · [Corpus sources](assets/examples/k331/dcml-source.json)
+This example uses `note-transformer-1-w16m-dlc`, fine-tuned on 6,973 complete 16-measure windows from 36 collections in the DCML Distant Listening Corpus. The training data include windows from all three movements of K. 331. [Example score](assets/examples/k331/theme.musicxml) · [Example provenance](assets/examples/k331/provenance.json) · [Corpus sources](assets/examples/k331/dcml-source.json)
 
 The recordings use Alexander Holm’s Salamander Grand Piano samples. [Samples](https://github.com/Tonejs/audio/tree/master/salamander) · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
 
 ## Analyze a score
 
-Install the release wheel, which includes the default pair of inference models. The development build uses the wheel below.
+Download the wheel and `note-app-examples.zip` from the [private preview](https://github.com/Xiaoxuan-Wang/adaptive-path-of-prediction/releases/tag/v0.1.0.dev1). Extract the examples in the same directory as the wheel. The wheel includes the default inference model and requires Python 3.12 or newer.
 
 ```bash
-python -m pip install /path/to/adaptive_path_note-0.1.0.dev0-py3-none-any.whl
-note-app analyze score.musicxml --out results
+python -m pip install ./adaptive_path_note-0.1.0.dev1-py3-none-any.whl
+note-app --version
+note-app analyze two-voices.musicxml --out results
 ```
 
-Open `results/notes.csv` or the SVG in `results/`. MusicXML (`.musicxml`, `.xml`, `.mxl`) works directly. To analyze `.mscz` or `.mscx`, install [MuseScore Studio](https://musescore.org/) and run the same command with your MuseScore file. If the converter is outside your PATH, add `--musescore /path/to/MuseScore`.
+The bundled example produces ten rows in `results/notes.csv`, a note map, and an engraved SVG. Replace `two-voices.musicxml` with your own MusicXML, MXL, or MuseScore file. Native MuseScore files need MuseScore Studio installed. [Install and run the example](docs/first-run.md) · [Command reference](docs/commands.md)
 
-The browser interface accepts MusicXML and MXL, including MusicXML exported from MuseScore. Select **Try the example**, then **Analyze score** to run without supplying a file. The interface displays the score, the compute backend and the CSV, SVG and result ZIP downloads. [Build the browser preview](docs/browser.md)
+For the browser interface, download and extract `note-app-browser.zip` from the preview. Open the launcher, then select **Try the example** and **Analyze score**. The browser accepts MusicXML and MXL. [Open the browser preview](docs/browser.md)
 
 ## Analyze a corpus
 
@@ -51,20 +52,20 @@ note-app analyze ./scores --out corpus-results --format csv
 note-app rerun corpus-results/run.json --out repeated-results
 ```
 
-Pass a file, a directory, or a JSON manifest containing an array named `scores`. Each manifest entry has a `file` and can include a `work_id` for grouping editions. Directories are processed in path order. Add `--resume` to reuse completed scores from an interrupted batch. Reports include failed inputs and the note and trajectory identities for each CSV row. See the [field definitions and notebook](docs/csv.md).
+Pass a file, a directory, or a [score manifest](docs/training.md#prepare-scores-and-check-the-split). Long ranges are analyzed in overlapping windows. Use `--measures` for a physical measure range. The batch summary gives the number of successful scores, failed scores, and completed windows. Use `--resume` with the same inputs and settings to reuse completed scores. [Read the outputs](docs/csv.md) · [Troubleshooting](docs/troubleshooting.md)
 
 In Python, `note_app.analyze("score.musicxml")` returns a result with the three-column `.notes` DataFrame, `.note_map`, `.run` and `.visualizations`.
 
 ## Train on your own scores
 
 ```bash
-python -m pip install "/path/to/adaptive_path_note-0.1.0.dev0-py3-none-any.whl[train]"
+python -m pip install "./adaptive_path_note-0.1.0.dev1-py3-none-any.whl[train]"
 note-app train ./scores --check
 note-app train ./scores --out my-model
 note-app analyze score.musicxml --model my-model/model --out custom-results
 ```
 
-Training warms up the reconstruction model and then alternates reconstruction and reduction updates. Validation holds out complete works. The [training guide](docs/training.md) covers hardware, fine-tuning, model selection and resume.
+Training warms up reconstruction and then alternates reconstruction and reduction updates. Assign the same `work_id` to all movements or editions of a composition, then inspect the work assignments in preflight. [Run a small training example](docs/training.md)
 
 ## Citation and releases
 

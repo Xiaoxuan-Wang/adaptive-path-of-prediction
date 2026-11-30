@@ -51,10 +51,13 @@ try {
     }
     if (process.env.CHECK_SCORE) await page.locator('#score-file').setInputFiles(process.env.CHECK_SCORE);
     else await page.getByRole('button', { name: 'Try the example' }).click();
-    if (process.env.CHECK_GPU !== '1') {
+    if (process.env.CHECK_GPU !== '1' || process.env.CHECK_MEASURES) {
       await page.getByText('Analysis options', { exact: true }).click();
+    }
+    if (process.env.CHECK_GPU !== '1') {
       await page.locator('#backend').selectOption('wasm');
     }
+    if (process.env.CHECK_MEASURES) await page.locator('#measure-range').fill(process.env.CHECK_MEASURES);
     await page.getByRole('button', { name: 'Analyze score' }).click();
     await page.waitForFunction(
       () => !document.querySelector('#download').hidden || document.querySelector('#status').classList.contains('error'),
@@ -75,7 +78,18 @@ try {
     const lines = csv.trimEnd().split('\n');
     assert.equal(lines[0], 'deletion_rank,retention_score,reconstruction_ce');
     assert.match(lines.at(-1), /^\d+,[.\d]+,$/);
+    if (process.env.CHECK_NOTES) assert.equal(lines.length - 1, Number(process.env.CHECK_NOTES));
     console.log('Verified browser exports for ' + (lines.length - 1) + ' notes.');
+
+    const previousName = await page.locator('#file-text').textContent();
+    await page.locator('#score-file').setInputFiles({
+      name: previousName, mimeType: 'application/xml', buffer: Buffer.from('<invalid'),
+    });
+    assert.ok(await page.locator('#download').isHidden(), 'Changing input must clear the previous download.');
+    await page.getByRole('button', { name: 'Analyze score' }).click();
+    await page.waitForFunction(() => document.querySelector('#status').classList.contains('error'));
+    assert.ok(await page.locator('#download').isHidden(), 'Failed analysis must not expose an old result.');
+    assert.ok(await page.locator('#score').isHidden(), 'Failed analysis must not show an old score.');
   } finally {
     await browser.close();
   }

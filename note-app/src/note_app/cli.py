@@ -19,8 +19,8 @@ def main(argv=None):
     analysis.add_argument("--paths", type=int, default=1)
     analysis.add_argument("--seed", type=int, default=DEFAULT_SEED)
     analysis.add_argument("--measures", help="One-indexed physical measure range, for example 1-8.")
-    analysis.add_argument("--windowed", action="store_true")
-    analysis.add_argument("--resume", action="store_true")
+    analysis.add_argument("--windowed", action="store_true", help="Use overlapping windows. Long ranges are windowed automatically.")
+    analysis.add_argument("--resume", action="store_true", help="Resume with the same inputs, model, and options.")
     analysis.add_argument("--format", choices=("both", "csv", "svg"), default="both")
     analysis.add_argument("--musescore", help="Path to the MuseScore Studio executable.")
     repeat = commands.add_parser("rerun", help="Reproduce an analysis from run.json.")
@@ -56,15 +56,18 @@ def main(argv=None):
             )
         else:
             result = rerun(args.record, args.out, args.model, args.musescore)
-        files = len(result.run["sources"]) - len(result.failures)
-        print(f"Analyzed {files} score(s), wrote {len(result.rows)} note rows to {args.out}.")
+        requested = len(result.run["sources"])
+        failed = len(result.failures)
+        windows = sum(len(source.get("scopes", ())) for source in result.run["sources"])
+        print(f"Analyzed {requested - failed}/{requested} scores in {windows} windows. "
+              f"{failed} failed. Wrote {len(result.rows)} note rows to {args.out}.")
         for source in result.run["sources"]:
             for scope in source.get("scopes", []):
                 if "render_error" in scope:
                     print(f"{source['source_file']}: {scope['render_error']}", file=sys.stderr)
         for failed in result.failures:
             print(f"{failed['source_file']}: {failed['error']}", file=sys.stderr)
-        return 0 if files else 1
+        return 1 if failed else 0
     except KeyboardInterrupt:
         print("note-app: interrupted. Use --resume for an existing analysis or training checkpoint.", file=sys.stderr)
         return 130

@@ -9,11 +9,13 @@ from pathlib import Path
 import pytest
 
 from note_app.analysis import analyze, rerun
+from note_app.cli import main
 from note_app.csv_output import csv_bytes
 from note_app.encoding import Limits
 from note_app.input_files import read_score
 from note_app.model_files import sha256
 from note_app.score import parse_musicxml, select_windows
+from note_app.training_data import prepare_corpus
 
 EXAMPLE = Path(__file__).resolve().parents[2] / "datasets" / "examples" / "two-voices.musicxml"
 
@@ -42,6 +44,51 @@ def test_csv_remains_a_three_column_numeric_table():
     ]
 
 
+def test_analysis_accepts_dense_windows_and_splits_long_ranges():
+    score, _ = read_score(EXAMPLE)
+    small_profile = Limits(measures=2, notes=4, target_quarters=64, stride=1)
+    windows = select_windows(score, small_profile, measures="2-3")
+    assert len(windows[0].events) == 8
+    windows = select_windows(score, Limits(measures=1, notes=4, target_quarters=64, stride=1))
+    assert [window.name for window in windows] == ["1-2", "2-2", "3-3"]
+    with pytest.raises(ValueError, match="training profile supports 4 events"):
+        select_windows(score, small_profile, measures="2-3", training=True)
+
+
+def test_training_groups_musicxml_movements_and_respects_explicit_ids(tmp_path):
+    source = EXAMPLE.read_text()
+    for name, pitch in (("first", "C"), ("second", "D"), ("other", "F")):
+        title = "A different work" if name == "other" else "Sonata in A"
+        text = source.replace(
+            "<score-partwise version=\"4.0\">",
+            f'<score-partwise version="4.0"><work><work-title>{title}</work-title></work>',
+        ).replace("<step>C</step>", f"<step>{pitch}</step>", 1)
+        assert "<work-title>" in text
+        (tmp_path / f"{name}.musicxml").write_text(text)
+    _, manifest = prepare_corpus(tmp_path, Limits(), 337130)
+    groups = {Path(row["source_file"]).stem: row for row in manifest["works"]}
+    assert manifest["distinct_works"] == 2
+    assert groups["first"]["work_id"] == groups["second"]["work_id"]
+    assert groups["first"]["split"] == groups["second"]["split"]
+    assert groups["first"]["work_id_source"] == "musicxml_work"
+    selection = tmp_path / "corpus.json"
+    selection.write_text(json.dumps({
+        "scores": [{"file": f"{name}.musicxml", "work_id": name} for name in groups],
+    }))
+    _, explicit = prepare_corpus(selection, Limits(), 337130)
+    assert explicit["distinct_works"] == 3
+    assert all(row["work_id_source"] == "manifest" for row in explicit["works"])
+
+
+def test_cli_gives_browser_record_a_replay_diagnostic(tmp_path, capsys):
+    record = tmp_path / "run.json"
+    record.write_text(json.dumps({
+        "schema_version": 1, "config": {"sampler": "xorshift32-v1"}, "runtime": {"backend": "wasm"},
+    }))
+    assert main(["rerun", str(record), "--out", str(tmp_path / "repeat")]) == 2
+    assert "CLI rerun requires a Python CPU run record" in capsys.readouterr().err
+
+
 @pytest.mark.skipif("NOTE_APP_TEST_MODEL" not in os.environ, reason="Set the path to a paired ONNX model.")
 def test_batch_partial_success_seed_and_resumed_result(tmp_path):
     valid = tmp_path / "valid.musicxml"
@@ -61,5 +108,11 @@ def test_batch_partial_success_seed_and_resumed_result(tmp_path):
     assert any("note-app-retention" in svg for svg in result.visualizations.values())
     analyze(selection, out=out, model=model, paths=2, output_format="both", resume=True)
     assert (out / "notes.csv").read_bytes() == csv_result
+    views = {path.name: path.read_bytes() for path in out.glob("*.svg")}
+    with pytest.raises(ValueError, match="Resume requires the same"):
+        analyze(selection, out=out, model=model, paths=2, measures="2-2", output_format="both", resume=True)
+    assert {path.name: path.read_bytes() for path in out.glob("*.svg")} == views
+    assert (out / "notes.csv").read_bytes() == csv_result
     rerun(out / "run.json", tmp_path / "rerun")
     assert (tmp_path / "rerun/notes.csv").read_bytes() == csv_result
+    assert main(["analyze", str(selection), "--model", model, "--out", str(tmp_path / "cli")]) == 1

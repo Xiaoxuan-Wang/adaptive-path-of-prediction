@@ -6,6 +6,7 @@ import json
 import zipfile
 from dataclasses import asdict
 
+from note_app import __version__
 from note_app.csv_output import csv_bytes
 from note_app.encoding import Limits
 from note_app.render import overlay_svg
@@ -36,6 +37,7 @@ def read_score(data, file_name, config_json, limits_json):
         })
     return json.dumps({
         "xml": score.xml,
+        "software_version": __version__,
         "score_id": score.score_id,
         "source_sha256": hashlib.sha256(sources).hexdigest(),
         "musicxml_sha256": hashlib.sha256(xml).hexdigest(),

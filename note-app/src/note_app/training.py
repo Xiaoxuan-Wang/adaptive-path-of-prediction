@@ -16,8 +16,12 @@ def train_command(args):
     if not args.check and not args.out:
         raise ValueError("Choose an output directory with --out.")
     corpus, manifest = prepare_corpus(args.source, limits, args.seed, args.musescore)
-    summary = {k: v for k, v in manifest.items() if k != "works"}
     if args.check:
+        summary = {k: v for k, v in manifest.items() if k != "works"}
+        summary["assignments"] = [
+            {key: row[key] for key in ("source_file", "work_id", "work_id_source", "split")}
+            for row in manifest["works"]
+        ]
         print(json.dumps(summary, ensure_ascii=False, indent=2))
         if not corpus["train"] or not corpus["validation"]:
             print("Training needs at least two usable works so validation can hold out complete works.")

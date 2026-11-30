@@ -290,7 +290,7 @@ def parse_musicxml(data: bytes) -> Score:
     return Score(score_id, ET.tostring(root, encoding="unicode"), events, count, bool(pickup), warnings)
 
 
-def select_windows(score: Score, limits: Limits, measures: str | None = None, windowed=False):
+def select_windows(score: Score, limits: Limits, measures: str | None = None, windowed=False, *, training=False):
     first, last = 1, score.measures
     if measures:
         pieces = measures.split("-")
@@ -300,6 +300,7 @@ def select_windows(score: Score, limits: Limits, measures: str | None = None, wi
         if not 1 <= first <= last <= score.measures:
             raise ValueError(f"Measure range must be within 1-{score.measures}.")
     measure_limit = limits.measures + int(score.pickup and first == 1)
+    windowed = windowed or (not training and last - first + 1 > measure_limit)
     if windowed:
         candidates = []
         start = first
@@ -325,11 +326,16 @@ def select_windows(score: Score, limits: Limits, measures: str | None = None, wi
         if not events:
             raise ValueError(f"Measures {start}-{stop} have no pitched model events.")
         span = events[-1].onset - events[0].onset
-        if len(events) > limits.notes or span > limits.target_quarters * TPQ:
+        if span > limits.target_quarters * TPQ:
             raise ValueError(
-                f"Measures {start}-{stop} contain {len(events)} events over {span / TPQ:g} quarters. "
-                f"This model supports {limits.notes} events and {limits.target_quarters} quarters. "
+                f"Measures {start}-{stop} span {span / TPQ:g} quarters between note onsets. "
+                f"This model supports {limits.target_quarters} quarters. "
                 "Select a shorter measure range."
+            )
+        if training and len(events) > limits.notes:
+            raise ValueError(
+                f"Measures {start}-{stop} contain {len(events)} events. "
+                f"This training profile supports {limits.notes} events per window."
             )
         windows.append(Window(start, stop, events))
     if not windows:

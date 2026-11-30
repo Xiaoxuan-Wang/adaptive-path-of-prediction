@@ -68,7 +68,7 @@ async function sessionPair(backend, graphs) {
   return sessions.get(backend);
 }
 
-async function trajectory(pair, rows, quarters, seed) {
+async function trajectory(pair, rows, limits, seed) {
   const [actor, reconstruction] = pair;
   const count = rows.length;
   const initial = new ort.Tensor('int64', BigInt64Array.from(rows.flat(), BigInt), [1, count, 7]);
@@ -84,8 +84,11 @@ async function trajectory(pair, rows, quarters, seed) {
   }
   order.push(retained.indexOf(1));
   const costs = [];
-  for (let start = 0; start < order.length - 1; start += 8) {
-    const batch = reconstructionInputs(rows, order, start, Math.min(start + 8, order.length - 1), quarters);
+  for (let start = 0; start < order.length - 1;) {
+    const remaining = order.length - start;
+    const batchSize = Math.max(1, Math.min(8, Math.floor(8 * limits.notes ** 2 / remaining ** 2)));
+    const stop = Math.min(start + batchSize, order.length - 1);
+    const batch = reconstructionInputs(rows, order, start, stop, limits.target_quarters);
     const output = await reconstruction.run({
       rows: new ort.Tensor('int64', batch.context, [batch.count, batch.width, 7]),
       valid: new ort.Tensor('bool', batch.valid, [batch.count, batch.width]),
@@ -95,6 +98,7 @@ async function trajectory(pair, rows, quarters, seed) {
       if (!(Number.isFinite(loss) && loss >= 0)) throw new Error('Invalid reconstruction cross-entropy.');
       costs.push(loss);
     }
+    start = stop;
   }
   costs.push(null);
   return { order, costs };
@@ -109,7 +113,7 @@ async function analyzeWindows(pair, score, config, limits, sourceFile) {
     for (const [path, seed] of window.seeds.entries()) {
       progress('Analyzing measure range ' + window.name, (index * config.paths + path) / (score.windows.length * config.paths));
       const input = window.events.map((event) => event.row);
-      const { order, costs } = await trajectory(pair, input, limits.target_quarters, seed);
+      const { order, costs } = await trajectory(pair, input, limits, seed);
       for (const [position, eventIndex] of order.entries()) {
         const event = window.events[eventIndex];
         const value = (position + 0.5) / order.length;
@@ -197,7 +201,7 @@ self.onmessage = async ({ data }) => {
       schema_version: 1, csv_sha256: await digest(new TextEncoder().encode(csv)), rows: result.mapping,
     };
     const run = {
-      schema_version: 1, csv_schema_version: 1, software_version: '0.1.0.dev0',
+      schema_version: 1, csv_schema_version: 1, software_version: score.software_version,
       model: manifest, config: { ...config, sampler: 'xorshift32-v1' },
       runtime: { onnxruntime: ort.env.versions.web, backend, fallback, gpu, renderer: engraving.renderer },
       sources: [{

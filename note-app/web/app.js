@@ -8,10 +8,12 @@ const status = byId('status');
 const progress = byId('progress');
 const page = byId('page');
 const scoreImage = byId('score');
+const inputs = form.querySelectorAll('.options input, .options select');
 let selected;
 let worker;
 let result;
 let previewUrl;
+let request = 0;
 
 function setStatus(message, isError = false) {
   status.textContent = message;
@@ -24,10 +26,27 @@ function setBusy(busy) {
   progress.hidden = !busy;
   input.disabled = busy;
   byId('example').disabled = busy;
+  for (const field of inputs) field.disabled = busy;
+}
+
+function clearResult() {
+  result = undefined;
+  if (previewUrl) URL.revokeObjectURL(previewUrl);
+  previewUrl = undefined;
+  scoreImage.removeAttribute('src');
+  scoreImage.hidden = true;
+  byId('preview-heading').textContent = 'Score preview';
+  byId('preview-meta').textContent = '';
+  byId('download').hidden = true;
+  byId('toolbar').hidden = true;
+  byId('empty').textContent = 'Choose a score or try the example to see which notes the model retains.';
+  byId('empty').hidden = false;
+  page.replaceChildren();
 }
 
 function setFile(file) {
-  if (!file) return;
+  if (!file || !cancel.hidden) return;
+  clearResult();
   if (/\.(mscz|mscx)$/i.test(file.name)) {
     selected = null;
     analyze.disabled = true;
@@ -58,9 +77,9 @@ function download(content, filename, type) {
 }
 
 function showPage() {
-  if (previewUrl) URL.revokeObjectURL(previewUrl);
-  const preview = result.pages[Number(page.value)];
+  const preview = result?.pages[Number(page.value)];
   if (!preview) return;
+  if (previewUrl) URL.revokeObjectURL(previewUrl);
   previewUrl = URL.createObjectURL(new Blob([preview.svg], { type: 'image/svg+xml' }));
   scoreImage.src = previewUrl;
   scoreImage.hidden = false;
@@ -93,6 +112,7 @@ function display(message) {
 function createWorker() {
   const instance = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
   instance.onmessage = ({ data }) => {
+    if (worker !== instance) return;
     if (data.type === 'progress') {
       progress.value = data.fraction;
       setStatus(data.text);
@@ -103,6 +123,7 @@ function createWorker() {
     }
   };
   instance.onerror = (event) => {
+    if (worker !== instance) return;
     setBusy(false);
     setStatus(event.message || 'The browser could not start the analysis worker.', true);
     instance.terminate();
@@ -112,6 +133,12 @@ function createWorker() {
 }
 
 input.addEventListener('change', () => setFile(input.files[0]));
+for (const field of inputs) {
+  field.addEventListener('change', () => {
+    clearResult();
+    if (selected) setStatus('Ready to analyze.');
+  });
+}
 drop.addEventListener('dragover', (event) => {
   event.preventDefault();
   if (!input.disabled) drop.classList.add('dragging');
@@ -123,21 +150,26 @@ drop.addEventListener('drop', (event) => {
   if (!input.disabled) setFile(event.dataTransfer.files[0]);
 });
 byId('example').addEventListener('click', async () => {
+  const previous = selected;
   try {
     const response = await fetch('./example.musicxml');
     if (!response.ok) throw new Error('The example score could not be loaded.');
-    setFile(new File([await response.blob()], 'two-voices.musicxml'));
+    const contents = await response.blob();
+    if (selected === previous) setFile(new File([contents], 'two-voices.musicxml'));
   } catch (error) {
     setStatus(error.message, true);
   }
 });
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
-  if (!selected) return;
+  if (!selected || !cancel.hidden) return;
+  clearResult();
+  const scoreFile = selected;
+  const id = ++request;
   setBusy(true);
   try {
-    const file = await selected.arrayBuffer();
-    if (cancel.hidden) return;
+    const file = await scoreFile.arrayBuffer();
+    if (id !== request) return;
     const config = {
       paths: Number(byId('paths').value), seed: Number(byId('seed').value),
       measures: byId('measure-range').value.trim().replace(/[–—]/g, '-') || null,
@@ -147,22 +179,28 @@ form.addEventListener('submit', async (event) => {
       throw new Error('Use an integer seed and at least one trajectory.');
     }
     worker ??= createWorker();
-    worker.postMessage({ file, name: selected.name, config }, [file]);
+    worker.postMessage({ file, name: scoreFile.name, config }, [file]);
   } catch (error) {
+    if (id !== request) return;
     setBusy(false);
     setStatus(error.message, true);
   }
 });
 cancel.addEventListener('click', () => {
+  request++;
   worker?.terminate();
   worker = undefined;
   setBusy(false);
   setStatus('Analysis canceled.');
 });
 page.addEventListener('change', showPage);
-byId('csv').addEventListener('click', () => download(result.files['notes.csv'], 'notes.csv', 'text/csv'));
-byId('bundle').addEventListener('click', () => download(result.archive, 'note-app-results.zip', 'application/zip'));
+byId('csv').addEventListener('click', () => {
+  if (result) download(result.files['notes.csv'], 'notes.csv', 'text/csv');
+});
+byId('bundle').addEventListener('click', () => {
+  if (result) download(result.archive, 'note-app-results.zip', 'application/zip');
+});
 byId('svg').addEventListener('click', () => {
-  const view = result.pages[Number(page.value)];
-  download(view.svg, 'measures-' + view.window + '-page-' + view.page + '.svg', 'image/svg+xml');
+  const view = result?.pages[Number(page.value)];
+  if (view) download(view.svg, 'measures-' + view.window + '-page-' + view.page + '.svg', 'image/svg+xml');
 });

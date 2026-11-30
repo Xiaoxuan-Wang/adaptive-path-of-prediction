@@ -16,7 +16,7 @@ from . import __version__
 from .csv_output import CSV_COLUMNS, csv_bytes
 from .inference import Inference
 from .input_files import InputFile, input_files, read_score
-from .model_files import default_model, sha256
+from .model_files import default_model, file_sha256, sha256
 from .render import engrave
 from .sampling import DEFAULT_SEED, SAMPLER, path_seed
 from .score import select_windows
@@ -37,6 +37,33 @@ def write_atomic(path, data):
             os.replace(temp, path)
         finally:
             temp.unlink(missing_ok=True)
+
+
+def _input_digest(path):
+    try:
+        return file_sha256(path)
+    except OSError:
+        return None
+
+
+def _analysis_cache(output, resume, config, model, runtime, items):
+    has_files = any(path.name != ".analysis.lock" for path in output.iterdir())
+    if has_files and not resume:
+        raise ValueError(f"{output} already contains files. Use a new directory or --resume.")
+    cache = output / ".completed"
+    identity_file = output / ".analysis-run.json"
+    inputs = [(str(item.path), item.work_id, _input_digest(item.path)) for item in items]
+    identity = {"sha256": sha256(json_bytes([__version__, config, model, runtime, inputs]))}
+    if has_files:
+        if not identity_file.is_file() or json.loads(identity_file.read_bytes()) != identity:
+            raise ValueError(
+                "Resume requires the same input files, analysis options, model, and runtime. "
+                "Use a new output directory for a new analysis."
+            )
+    else:
+        write_atomic(identity_file, json_bytes(identity))
+    cache.mkdir(exist_ok=True)
+    return cache, [digest for _, _, digest in inputs]
 
 
 @dataclass
@@ -137,23 +164,23 @@ def _analyze(
 
     output = Path(out).resolve() if out else None
     cache = None
+    expected_inputs = None
+    runtime = {"onnxruntime": ort.__version__, "backend": "CPUExecutionProvider", "threads": 2}
     if output:
-        output.mkdir(parents=True, exist_ok=True)
-        if any(path.name != ".analysis.lock" for path in output.iterdir()) and not resume:
-            raise ValueError(f"{output} already contains files. Use a new directory or --resume.")
-        cache = output / ".completed"
-        cache.mkdir(exist_ok=True)
+        cache, expected_inputs = _analysis_cache(output, resume, config, engine.manifest, runtime, items)
 
     result = AnalysisResult([], [], {
         "schema_version": 1, "csv_schema_version": 1, "software_version": __version__,
         "model": engine.manifest, "model_directory": str(engine.directory), "config": config,
-        "runtime": {"onnxruntime": ort.__version__, "backend": "CPUExecutionProvider", "threads": 2}, "sources": [],
+        "runtime": runtime, "sources": [],
     }, [], {})
     for index, item in enumerate(items):
         record = {"source_file": str(item.path), "requested_work_id": item.work_id}
         result.run["sources"].append(record)
         try:
             score, file_info = read_score(item.path, musescore)
+            if expected_inputs is not None and file_info["source_sha256"] != expected_inputs[index]:
+                raise ValueError(f"Input changed during this analysis. Start a new run for {item.path}.")
             if _record:
                 original = _record["sources"][index]
                 for field in ("source_sha256", "musicxml_sha256", "converter"):
@@ -163,7 +190,7 @@ def _analyze(
             windows = select_windows(score, engine.limits, measures, windowed)
             cached = None
             if cache:
-                fingerprint = sha256(json_bytes([file_info, item.work_id, engine.manifest, config, result.run["runtime"], __version__]))
+                fingerprint = sha256(json_bytes([file_info, item.work_id, engine.manifest, config, runtime, __version__]))
                 cached = cache / f"{fingerprint}.json"
             if cached and cached.is_file():
                 content = json.loads(cached.read_bytes())
@@ -223,6 +250,8 @@ def rerun(record_path, out, model=None, musescore=None):
     record = json.loads(Path(record_path).read_text())
     if record["schema_version"] != 1 or record["config"]["sampler"] != SAMPLER:
         raise ValueError("Unsupported run record.")
+    if record["runtime"].get("backend") != "CPUExecutionProvider":
+        raise ValueError("CLI rerun requires a Python CPU run record. Repeat a browser run from its score and recorded settings.")
     cfg = record["config"]
     return analyze(
         out=out, model=model or record["model_directory"], seed=cfg["seed"], paths=cfg["paths"],

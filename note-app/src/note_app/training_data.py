@@ -1,10 +1,32 @@
 """Build work-level train and validation sets from MusicXML or MuseScore."""
 
 import hashlib
+import json
+from unicodedata import normalize
+
+from defusedxml.ElementTree import fromstring
 
 from .analysis import INPUT_ERRORS
 from .input_files import input_files, read_score
 from .score import select_windows
+
+
+def musicxml_work_id(xml):
+    root = fromstring(xml)
+    title = normalized_text(root.findtext("./work/work-title"))
+    if not title:
+        return None
+    number = normalized_text(root.findtext("./work/work-number"))
+    composers = sorted({
+        normalized_text(node.text)
+        for node in root.findall("./identification/creator[@type='composer']")
+        if node.text and node.text.strip()
+    })
+    return "musicxml:" + json.dumps([title, number, composers], ensure_ascii=False, separators=(",", ":"))
+
+
+def normalized_text(text):
+    return " ".join(normalize("NFC", text or "").casefold().split())
 
 
 def prepare_corpus(source, limits, seed, musescore=None):
@@ -15,16 +37,23 @@ def prepare_corpus(source, limits, seed, musescore=None):
     for item in input_files(source):
         try:
             score, info = read_score(item.path, musescore)
-            work_id = item.work_id or score.score_id
+            inferred_work = musicxml_work_id(score.xml) if not item.work_id else None
+            work_id = item.work_id or inferred_work or score.score_id
             assigned = score_works.setdefault(score.score_id, work_id)
             if assigned != work_id:
                 raise ValueError(f"Identical scores have conflicting work IDs {assigned} and {work_id}.")
             if score.score_id in seen:
                 raise ValueError("Duplicate normalized score.")
             seen.add(score.score_id)
-            windows = [window for window in select_windows(score, limits, windowed=True) if len(window.events) > 1]
+            windows = [
+                window for window in select_windows(score, limits, windowed=True, training=True)
+                if len(window.events) > 1
+            ]
             if not windows:
                 raise ValueError("Training needs a window with at least two pitched events.")
+            info["work_id_source"] = (
+                "manifest" if item.work_id else "musicxml_work" if inferred_work else "score_id"
+            )
             candidates.append((work_id, score.score_id, info, windows))
         except INPUT_ERRORS as exc:
             skipped.append({"source_file": str(item.path), "reason": str(exc)})

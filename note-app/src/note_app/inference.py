@@ -61,11 +61,17 @@ class Inference:
 
     def score(self, rows, order):
         losses = []
-        for step in range(0, len(order) - 1, 8):
-            times = range(step, min(step + 8, len(order) - 1))
+        step = 0
+        while step < len(order) - 1:
+            remaining = len(order) - step
+            # Keep the usual batch for typical windows and shrink it for dense ones.
+            batch_size = max(1, min(8, 8 * self.limits.notes**2 // remaining**2))
+            stop = min(step + batch_size, len(order) - 1)
+            times = range(step, stop)
             context, valid, target = reconstruction_inputs(rows, order, times, self.limits.target_quarters)
             ce, = self.reconstruction.run(None, {"rows": context, "valid": valid, "target": target})
             if not np.all(np.isfinite(ce) & (ce >= 0)):
                 raise ValueError("The reconstruction model returned invalid cross-entropies.")
             losses.extend(float(value) for value in ce)
+            step = stop
         return [*losses, None]

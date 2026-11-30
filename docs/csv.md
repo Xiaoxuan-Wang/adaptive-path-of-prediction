@@ -10,13 +10,17 @@ The analysis orders a score's encoded notes by successive deletion. Each CSV row
 
 The four terms score relative onset in coarse and fine components, written pitch, and duration. The frozen model conditions pitch on the scored onset and duration on onset and pitch. CSV values report the resulting loss for the actual deleted note. Training uses position weights and a discount when computing its return.
 
-The default seed is `337130` and the default is one sampled trajectory. `--paths 16` repeats the same analysis under distinct random streams. The colored score averages retention scores for the chosen trajectories within each window. Each CSV row keeps its original position and loss. For oversize scores, choose `--measures 1-8` or explicitly enable `--windowed`. Windows overlap and can give an affected note several rows.
+The default seed is `337130` and the default is one sampled trajectory. `--paths 16` repeats the analysis under distinct random streams. The colored score averages retention scores for the chosen trajectories within each window. Each CSV row keeps its original position and loss. Long ranges automatically use overlapping windows and can give a source note several rows.
 
-## Locate notes and reproduce a run
+## Follow a row back to the score
 
 `note-map.json` maps one-based data-row numbers to work, score, window, trajectory, and source note. The header is excluded from the row count. Source coordinates use part ordinal, staff, voice, physical measure ordinal, the printed measure label and the note's document-order ordinal in that measure. A merged tie uses its first source note's ID and lists the linked noteheads in `merged_from`. The normalized score ID prefixes the source note's ID. The map includes a checksum of the CSV bytes.
 
-`run.json` records input paths and digests, the normalization input from MuseScore if used, paired model hashes, backend, options and runtime version. In the same pinned CPU environment, `note-app rerun` can regenerate the recorded table. Browser files record the actual WebGPU or WebAssembly execution path.
+Run the [included example](first-run.md). With the default checkpoint, the first CSV data row is `1,0.05,8.24019146` in the tested CPU environment. In the note map, `csv_row: 1` points to part 1, staff 1, voice 1, and the third notated note in physical measure 2. The printed measure label is 1 because physical measure 1 is a pickup. Find that note in the score SVG. Its low retention score means it was removed early.
+
+## Replay a run
+
+`run.json` records the input digest, model, options, backend, and runtime version. Run `note-app rerun results/run.json --out repeat` in the same pinned Python CPU environment. For browser results, reopen the original score and use the model, seed, paths, and measure range in the browser run record.
 
 In corpus statistics, treat repeated trajectories, overlapping windows and notes within a work as related observations. Retention scores refer to a reduction order. Reconstruction loss concerns the removed note under a partially retained score. IDyOM information content has its own prediction targets, context and units. [IDyOM output reference](https://github.com/mtpearce/idyom/wiki/IDyOM-Output)
 
