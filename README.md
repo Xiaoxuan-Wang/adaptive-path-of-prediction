@@ -10,6 +10,8 @@ The first update after the paper replaces its explicit note graph with note toke
 
 The release packages the pretrained reduction and reconstruction networks together and organizes score import, analysis, visualization, and custom training around them. The analysis reports each note's deletion position, a retention score from 0 to 1, and the reconstruction cross-entropy for that step. Python and the browser use the same pretrained pair.
 
+Both pretrained variants use 11 Mozart and 22 Beethoven piano sonatas from the DCML Distant Listening Corpus. [Corpus documentation](https://dcmlab.github.io/distant_listening_corpus/introduction)
+
 ## Analyze a score
 
 Install the release wheel, which includes the default pair of inference models. The development build uses the wheel below.
